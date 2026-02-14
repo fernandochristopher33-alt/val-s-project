@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <title>—</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles-extras.css">
+</head>
+<body>
+  <main class="stage">
+    <div class="content" role="main" aria-label="Romantic message">
+      <div class="sequence" aria-live="polite">
+        <p class="seq-line seq-1">Hey, ...</p>
+        <p class="seq-line seq-2">Can I ask you something?</p>
+        <p class="seq-line seq-3">Would you be my Valentine?</p>
+
+        <!-- Button group: appears after the final line fades in -->
+        <div class="btns" aria-hidden="true">
+          <button class="btn btn-yes" type="button">Yes 💗</button>
+          <button class="btn btn-no" type="button">No 💔</button>
+        </div>
+      </div>
+
+      <!-- Retain original static copy as visually hidden fallback for accessibility -->
+      <div class="fallback" aria-hidden="true">
+        <p class="pre">For the quiet evenings and the endless small moments</p>
+        <h1 class="title">You are my favorite chapter</h1>
+        <p class="sub">Soft lights, whispered stories, and the kind of love that feels like home.</p>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Final romantic scene (moved out of first scene to be separate) -->
+  <div class="final-scene" aria-hidden="true">
+    <div class="flash" aria-hidden="true"></div>
+    <div class="hearts" aria-hidden="true"></div>
+
+    <!-- Hero block: centered title + subtitle -->
+    <div class="final-hero" role="region" aria-label="Final romantic hero">
+      <div class="final-content">
+        <h2 class="final-main">I <span class="dyn-word" aria-live="polite">love</span> you, .</h2>
+        <p class="final-sub">Thank you for,. (those images should be the couple's picts >>>>)</p>
+      </div>
+
+      <!-- mobile-only subtle scroll indicator -->
+      <div class="scroll-indicator" aria-hidden="true">Scroll down <span class="arrow">↓</span></div>
+    </div>
+
+    <!-- Images section: will appear below the hero on mobile and beside/under on desktop -->
+    <section class="images-section" aria-hidden="true">
+      <div class="frames" role="group" aria-label="Photos">
+        <div class="frame"><img src="img/bhap.jfif" alt="" loading="lazy"></div>
+        <div class="frame"><img src="img/download.jfif" alt="" loading="lazy"></div>
+        <div class="frame"><img src="img/Smallville Superman Icon.jfif" alt="" loading="lazy"></div>
+      </div>
+
+      <div class="schedule-wrap" aria-hidden="false">
+        <button class="btn schedule-btn" type="button">Our Schedule</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    // Interactive button logic for the "No" button sequence
+    const seq3 = document.querySelector('.seq-3');
+    const btns = document.querySelector('.btns');
+    const btnYes = document.querySelector('.btn-yes');
+    const btnNo = document.querySelector('.btn-no');
+
+    // Ensure buttons become interactive once their intro animation finishes
+    btns.addEventListener('animationend', (e) => {
+      if (e.animationName === 'buttonsIn') {
+        btns.setAttribute('aria-hidden', 'false');
+        btns.style.pointerEvents = 'auto';
+      }
+    });
+
+    let noClicks = 0;
+    function applyState(n) {
+      document.documentElement.classList.remove('state-1','state-2','state-3');
+      if (n === 1) document.documentElement.classList.add('state-1');
+      if (n === 2) document.documentElement.classList.add('state-2');
+      if (n === 3) document.documentElement.classList.add('state-3');
+    }
+
+    function handleNoClick() {
+      noClicks++;
+      if (noClicks === 1) {
+        seq3.textContent = 'Are you really sure?';
+        applyState(1);
+      } else if (noClicks === 2) {
+        seq3.textContent = 'Think again…';
+        applyState(2);
+      } else if (noClicks === 3) {
+        seq3.textContent = 'Last chance, .';
+        applyState(3);
+        // disable further clicks
+        btnNo.disabled = true;
+        btnNo.style.pointerEvents = 'none';
+      }
+    }
+
+    btnNo.addEventListener('click', handleNoClick);
+    // Ensure keyboard accessibility for the No button as well
+    btnNo.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleNoClick();
+      }
+    });
+
+    // ----- Final scene logic for Yes button -----
+    const finalScene = document.querySelector('.final-scene');
+    const flash = finalScene.querySelector('.flash');
+    const hearts = finalScene.querySelector('.hearts');
+    const finalContent = finalScene.querySelector('.final-content');
+    const mainContent = document.querySelector('.content');
+
+    function createHearts(count = 12) {
+      // create a restrained, elegant set of floating hearts
+      for (let i = 0; i < count; i++) {
+        const h = document.createElement('div');
+        h.className = 'heart';
+        // random horizontal start and duration for a natural feel
+        h.style.left = (Math.random() * 100) + '%';
+        h.style.animationDelay = (Math.random() * 2) + 's';
+        h.style.animationDuration = (8 + Math.random() * 8) + 's';
+        h.style.opacity = (0.25 + Math.random() * 0.6).toFixed(2);
+        hearts.appendChild(h);
+      }
+    }
+
+    function enterFinalScene() {
+      // Smoothly fade out current content
+      mainContent.classList.add('exiting');
+      // play a very subtle flash
+      flash.classList.add('flash-in');
+
+      // after a graceful short delay, hide the entire first scene (remove from flow)
+      // keep a small delay to allow the exiting animation to finish visually
+      setTimeout(() => {
+        // completely hide the original scene so nothing remains visible or interactive
+        mainContent.style.display = 'none';
+      }, 620);
+
+      // after a graceful short delay, reveal final scene and change background
+      setTimeout(() => {
+        document.documentElement.classList.add('final-bg');
+        finalScene.setAttribute('aria-hidden', 'false');
+        finalScene.classList.add('visible');
+        // populate hearts (only once)
+        if (hearts.children.length === 0) createHearts(10);
+        // reveal main lines with cascaded timing
+        finalContent.querySelector('.final-main').classList.add('in');
+        // start reveal of subtitle shortly after main
+        setTimeout(() => {
+          finalContent.querySelector('.final-sub').classList.add('in');
+        }, 400);
+
+        // Dynamic cycling words for the 'love' span
+        (function setupDynamicWordCycle() {
+          const words = ['love','adore','cherish','treasure','admire'];
+          const span = finalContent.querySelector('.dyn-word');
+          if (!span) return;
+          let idx = 0;
+          const changeInterval = 2500; // ms - chill timing between changes
+
+          // helper to animate change
+          function showNext() {
+            // compute next index
+            idx = (idx + 1) % words.length;
+            // create outgoing animation class
+            span.classList.remove('in');
+            span.classList.add('out');
+
+            // after out animation finishes, swap text and animate in
+            setTimeout(() => {
+              span.textContent = words[idx];
+              span.classList.remove('out');
+              // trigger reflow for consistent animation
+              void span.offsetWidth;
+              span.classList.add('in');
+            }, 420); // matches CSS timing for smoother handoff
+          }
+
+          // initialize starting state (ensure 'love' matches list)
+          span.textContent = words[0];
+          // small delay to let parent reveal; then mark as in
+          setTimeout(() => span.classList.add('in'), 220);
+
+          // start interval
+          const timer = setInterval(showNext, changeInterval);
+
+          // If the final scene ever gets removed, clear interval to avoid leaks
+          // (observe visibility change on the final-scene element)
+          const observer = new MutationObserver(() => {
+            const fs = document.querySelector('.final-scene');
+            if (!fs || fs.getAttribute('aria-hidden') === 'true') {
+              clearInterval(timer);
+              observer.disconnect();
+            }
+          });
+          observer.observe(document.body, { attributes: true, subtree: true });
+        })();
+      }, 420); // subtle gap to let flash be noticed
+
+      // clean up flash after it completes
+      setTimeout(() => flash.classList.remove('flash-in'), 1400);
+    }
+
+    btnYes.addEventListener('click', () => {
+      // prevent double-triggering
+      if (document.documentElement.classList.contains('entered-final')) return;
+      document.documentElement.classList.add('entered-final');
+      enterFinalScene();
+    });
+
+    btnYes.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && !document.documentElement.classList.contains('entered-final')) {
+        e.preventDefault();
+        document.documentElement.classList.add('entered-final');
+        enterFinalScene();
+      }
+    });
+  // Add logic for "Our Schedule" button to switch to the third scene
+  const scheduleBtn = document.querySelector('.schedule-btn');
+  const thirdScene = document.querySelector('.third-scene');
+
+  function enterThirdScene() {
+    // hide the second (final) scene visually but keep it in the DOM
+    finalScene.classList.remove('visible');
+    finalScene.setAttribute('aria-hidden', 'true');
+
+    // ensure the third scene is restored to its original flow/visibility and revealed
+    thirdScene.style.display = '';                 // remove any inline display overrides
+    // force a reflow to reset CSS transitions and ensure consistent animation
+    void thirdScene.offsetWidth;
+    thirdScene.setAttribute('aria-hidden', 'false');
+    thirdScene.classList.add('visible');
+    document.documentElement.classList.add('in-third-scene');
+  }
+
+  scheduleBtn.addEventListener('click', () => {
+    // prevent double activation
+    if (document.documentElement.classList.contains('in-third-scene')) return;
+    enterThirdScene();
+  });
+
+  scheduleBtn.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && !document.documentElement.classList.contains('in-third-scene')) {
+      e.preventDefault();
+      enterThirdScene();
+    }
+  });
+
+  // ----- Third scene: Confirm -> Final confirmation scene logic -----
+  const btnBack = document.querySelector('.btn-back');
+  const btnConfirm = document.createElement('button');
+  btnConfirm.className = 'btn btn-confirm';
+  btnConfirm.type = 'button';
+  btnConfirm.textContent = 'Confirm Our Date';
+
+  // append confirm button next to Back for layout parity
+  const thirdActions = document.querySelector('.third-actions');
+  if (thirdActions) {
+    thirdActions.appendChild(btnConfirm);
+  }
+
+  // final confirmation scene element (will be revealed when confirming)
+  let confirmScene = document.querySelector('.confirm-scene');
+
+  function createConfirmScene() {
+    if (confirmScene) return;
+    confirmScene = document.createElement('div');
+    confirmScene.className = 'confirm-scene';
+    confirmScene.setAttribute('aria-hidden', 'true');
+    confirmScene.innerHTML = `
+      <div class="confirm-content" role="region" aria-label="Confirmation">
+        <h2 class="confirm-main">It's a Date 💖</h2>
+        <p class="confirm-sub">Thank you, . Can't wait to spend this day with you.</p>
+        <div class="confirm-actions"></div>
+      </div>
+    `;
+    document.body.appendChild(confirmScene);
+
+    // No close button: confirmation stays until other page actions change it.
+  }
+
+  function enterConfirmScene() {
+    // ensure confirm scene element exists
+    createConfirmScene();
+
+    // hide the schedule (third) scene visually but keep it in the DOM
+    thirdScene.classList.remove('visible');
+    thirdScene.setAttribute('aria-hidden', 'true');
+    document.documentElement.classList.remove('in-third-scene');
+
+    // reveal final confirmation scene
+    confirmScene.setAttribute('aria-hidden', 'false');
+    confirmScene.classList.add('visible');
+    document.documentElement.classList.add('in-confirm-scene');
+  }
+
+  // Back button: return to final scene (or reveal previous state)
+  btnBack.addEventListener('click', () => {
+    // Hide the third scene visually but do not remove it from the DOM (preserves event handlers and state)
+    thirdScene.classList.remove('visible');
+    thirdScene.setAttribute('aria-hidden', 'true');
+    document.documentElement.classList.remove('in-third-scene');
+
+    // Reveal the second scene (finalScene) and make it interactive again
+    finalScene.setAttribute('aria-hidden', 'false');
+    // force a reflow to ensure transitions run consistently when toggling visible
+    void finalScene.offsetWidth;
+    finalScene.classList.add('visible');
+
+    // ensure focusable area is available (accessibility) by focusing the schedule button if present
+    const scheduleBtn = finalScene.querySelector('.schedule-btn');
+    if (scheduleBtn) scheduleBtn.focus({ preventScroll: true });
+  });
+
+  btnBack.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      btnBack.click();
+    }
+  });
+
+  // Confirm button handlers
+  btnConfirm.addEventListener('click', () => {
+    enterConfirmScene();
+  });
+  btnConfirm.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      enterConfirmScene();
+    }
+  });
+  </script>
+
+  <!-- Third scene: hidden initially; revealed when "Our Schedule" is clicked -->
+  <div class="third-scene" aria-hidden="true">
+    <div class="third-content">
+      <h2 class="third-title">Our Plans, !</h2>
+      <p class="third-sub">Let's make time for each other. My first Valentine btw, hehe.</p>
+
+      <!-- Elegant responsive schedule table -->
+      <div class="schedule-table-wrap" role="table" aria-label="Our Schedule">
+        <table class="schedule-table">
+          <tbody>
+            <tr>
+              <th scope="row">Date</th>
+              <td>February 14th 2026</td>
+            </tr>
+            <tr>
+              <th scope="row">Day</th>
+              <td>Saturday</td>
+            </tr>
+            <tr>
+              <th scope="row">Time</th>
+              <td>12:00 PM until 09:00 PM</td>
+            </tr>
+            <tr>
+              <th scope="row">Activities!</th>
+              <td>---</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="third-actions">
+        <button class="btn btn-back" type="button">Back</button>
+      </div>
+    </div>
+  </div>
+
+  
+</body>
+</html>

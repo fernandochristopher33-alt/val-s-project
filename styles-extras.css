@@ -1,0 +1,734 @@
+/* moved from styles.css — final scene, frames, mobile final layout, third-scene, and confirm-scene */
+/* This file was created during a refactor; the corresponding large block was removed
+   from styles.css and replaced with a tombstone comment */
+
+// original block — final scene visuals ----------------------------------------------------
+
+:root{
+  --final-deep: #3b0710;
+  --final-glow: #ff7f97;
+  --final-rose: #ff3b5c;
+}
+
+/* apply final background when scene active */
+html.final-bg body,
+html.final-bg {
+  /* override the body gradient subtly via a class on html */
+}
+html.final-bg body {
+  background:
+    radial-gradient(700px 320px at 50% 40%, rgba(255,120,140,0.06), transparent 28%),
+    linear-gradient(180deg, #2b0610 0%, #4a0813 42%, #7f2633 72%, #ff99a8 100%);
+  transition: background 900ms ease;
+}
+
+/* final scene container */
+.final-scene{
+  position:absolute;
+  inset:0;
+  z-index: 3;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+  opacity:0;
+  transform: scale(0.995);
+  transition: opacity 600ms ease, transform 700ms cubic-bezier(.2,.9,.2,1);
+}
+
+/* visible state */
+.final-scene.visible{
+  opacity:1;
+  transform: scale(1);
+  pointer-events:auto;
+}
+
+/* subtle flash overlay */
+.flash{
+  position:absolute;
+  inset:0;
+  background: radial-gradient(circle at 50% 30%, rgba(255,230,235,0.14), transparent 25%);
+  opacity:0;
+  pointer-events:none;
+  transition: opacity 320ms ease;
+}
+.flash.flash-in{
+  opacity:1;
+  transition: opacity 320ms ease;
+}
+
+/* hearts container (particles) */
+.hearts{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  overflow:hidden;
+}
+
+/* heart shape (simple, elegant) */
+.heart{
+  position:absolute;
+  top:-6%;
+  width:18px;
+  height:18px;
+  transform: translateY(0) scale(1) rotate(0deg);
+  background: linear-gradient(180deg, rgba(255,59,92,0.98), rgba(255,59,92,0.9));
+  clip-path: path('M10 3 C6 -1, 0 2, 0 6 C0 12, 10 18, 10 18 C10 18, 20 12, 20 6 C20 2, 14 -1, 10 3 Z');
+  border-radius: 4px;
+  filter: blur(0.2px) drop-shadow(0 4px 18px rgba(255,59,92,0.12));
+  animation-name: floatDown;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+  opacity:0.8;
+  transform-origin:center;
+}
+
+/* simplified fallback clip-path for browsers that may not support path() nicely */
+@supports not (clip-path: path('M10 3 C6 -1, 0 2, 0 6 C0 12, 10 18, 10 18 C10 18, 20 12, 20 6 C20 2, 14 -1, 10 3 Z')) {
+  .heart{
+    width:16px;
+    height:16px;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.12), transparent 30%), linear-gradient(180deg, rgba(255,59,92,0.98), rgba(255,59,92,0.9));
+    border-radius:50% 50% 40% 40%;
+    transform: rotate(-45deg) scale(0.85);
+  }
+}
+
+/* floating animation */
+@keyframes floatDown {
+  0% { transform: translateY(-6vh) rotate(-6deg) scale(0.9); opacity:0; }
+  10% { opacity:0.8; }
+  60% { transform: translateY(48vh) rotate(6deg) scale(1); opacity:0.9; }
+  100% { transform: translateY(110vh) rotate(12deg) scale(0.95); opacity:0; }
+}
+
+/* final content block */
+.final-content{
+  position:relative;
+  z-index:4;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:18px;
+  padding: clamp(14px, 3vw, 28px);
+  text-align:center;
+  max-width: 920px;
+  width:100%;
+  transform: translateY(8px);
+}
+
+/* main line styling */
+.final-main{
+  margin:0;
+  color: var(--final-rose);
+  font-weight:700;
+  font-size: clamp(28px, 8vw, 64px);
+  text-shadow: 0 8px 30px rgba(255,59,92,0.08);
+  opacity:0;
+  transform: translateY(6px) scale(0.995);
+  transition: opacity 1200ms cubic-bezier(.2,.9,.2,1), transform 1100ms cubic-bezier(.2,.9,.2,1);
+  filter: drop-shadow(0 6px 24px rgba(255,59,92,0.06));
+}
+
+/* secondary line */
+.final-sub{
+  margin:0;
+  font-weight:400;
+  color: rgba(255,255,255,0.92);
+  font-size: clamp(14px, 3.2vw, 18px);
+  max-width: 64ch;
+  opacity:0;
+  transform: translateY(6px);
+  transition: opacity 900ms ease, transform 900ms ease;
+}
+
+/* reveal class */
+.final-main.in{
+  opacity:1;
+  transform: translateY(0) scale(1);
+}
+.final-sub.in{
+  opacity:0.92;
+  transform: translateY(0);
+}
+
+/* photo frames */
+.frames{
+  display:flex;
+  gap:18px;
+  margin-top:6px;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  max-width:880px;
+  padding-top:6px;
+  flex-wrap:wrap;
+}
+.frame{
+  width: calc(33.333% - 12px);
+  min-width:120px;
+  border-radius:12px;
+  padding:6px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  box-shadow: 0 8px 30px rgba(0,0,0,0.45);
+  border: 1px solid rgba(255,100,120,0.06);
+  transition: transform 1000ms ease, box-shadow 1000ms ease;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  transform-origin:center;
+  animation: floatFrame 6s ease-in-out infinite;
+}
+.frame img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  border-radius:8px;
+}
+
+/* Schedule button below images */
+.schedule-wrap{
+  display:flex;
+  justify-content:center;
+  margin-top:18px;
+  width:100%;
+  z-index:6;
+  pointer-events:auto;
+}
+
+/* Make schedule button visually and behaviorally match the primary pill buttons */
+.schedule-btn{
+  /* align with .btn base */
+  -webkit-appearance:none;
+  appearance:none;
+  border: 1px solid rgba(255,255,255,0.06);
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-weight:600;
+  font-family: inherit;
+  font-size: clamp(14px, 2.6vw, 16px);
+  cursor: pointer;
+  color: #fff;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.28);
+  transition: transform 300ms cubic-bezier(.2,.9,.2,1), box-shadow 300ms ease, opacity 300ms ease;
+  min-width: 110px;
+  /* use the same gradient as the primary 'Yes' button for consistency */
+  background: linear-gradient(180deg, #ff9aae, #ff8fa3);
+}
+
+/* Hover/focus to match .btn hover behavior */
+.schedule-btn:hover,
+.schedule-btn:focus{
+  transform: scale(1.05);
+  box-shadow: 0 6px 30px rgba(255,140,150,0.12);
+  outline: none;
+}
+
+/* Ensure the button remains full-width-friendly on small screens without overflowing */
+@media (max-width:420px){
+  .schedule-btn{ padding:10px 14px; min-width:92px; font-size:14px }
+}
+
+/* subtle floating for frames */
+@keyframes floatFrame{
+  0% { transform: translateY(0px) }
+  50% { transform: translateY(-6px) }
+  100% { transform: translateY(0px) }
+}
+
+/* responsive: stack frames on mobile */
+@media (max-width:720px){
+  .frames{ gap:12px }
+  .frame{ width: calc(50% - 10px) }
+}
+@media (max-width:420px){
+  .frame{ width: 100%; min-width: auto }
+  .final-main{ font-size: clamp(22px, 9.8vw, 40px) }
+}
+
+/* ensure exiting main content fades gracefully */
+.content.exiting{
+  opacity:0;
+  transform: translateY(-10px) scale(0.998);
+  transition: opacity 420ms ease, transform 520ms cubic-bezier(.2,.9,.2,1);
+}
+
+/* Mobile-only: convert final scene into a full-screen hero initially, then reveal stacked images below (desktop unaffected) */
+@media (max-width:520px){
+  /* Final scene becomes a scrollable column: hero occupies the first viewport, images + schedule follow */
+  .final-scene{
+    height:auto;                       /* allow content to exceed 100vh so images + schedule can be scrolled to */
+    align-items:flex-start;
+    justify-content:flex-start;
+    overflow:auto;                     /* enable vertical scroll to reach stacked images and schedule */
+    -webkit-overflow-scrolling: touch;
+    padding: 0 12px;
+    display:block;
+  }
+
+  /* Hero wrapper that fills the initial viewport */
+  .final-hero{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    min-height:100vh;                  /* hero takes the full initial viewport */
+    box-sizing:border-box;
+    padding: 24px 16px;
+    position:relative;                 /* allow absolutely positioned mobile indicator */
+  }
+
+  /* subtle mobile-only scroll indicator (bottom center of the hero) */
+  .scroll-indicator{
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    bottom:18px;
+    font-size:13px;
+    color: rgba(255,255,255,0.88);
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 10px;
+    border-radius:999px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    backdrop-filter: blur(4px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    pointer-events:none;
+    opacity:0;
+    will-change: transform, opacity;
+    animation: scrollIndicatorIn 700ms ease 300ms forwards, scrollIndicatorFloat 1600ms ease-in-out 1200ms infinite;
+  }
+
+  .scroll-indicator .arrow{
+    display:inline-block;
+    font-size:14px;
+    transform-origin:center;
+    display:inline-block;
+  }
+
+  @keyframes scrollIndicatorIn{
+    from { opacity:0; transform: translateX(-50%) translateY(8px) scale(0.995); }
+    to   { opacity:1; transform: translateX(-50%) translateY(0) scale(1); }
+  }
+
+  /* gentle up/down float to imply scrolling without being distracting */
+  @keyframes scrollIndicatorFloat{
+    0%   { transform: translateX(-50%) translateY(0); }
+    50%  { transform: translateX(-50%) translateY(-6px); }
+    100% { transform: translateX(-50%) translateY(0); }
+  }
+
+  /* respect reduced motion preference */
+  @media (prefers-reduced-motion: reduce){
+    .scroll-indicator,
+    .scroll-indicator .arrow{
+      animation: none !important;
+      opacity:1 !important;
+      transform: translateX(-50%) translateY(0) !important;
+    }
+  }
+
+  /* Center the main content inside the hero */
+  .final-hero .final-content{
+    align-items:center;
+    text-align:center;
+    width:100%;
+    max-width: 720px;
+    gap:14px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+  }
+
+  /* Keep main and subtitle centered */
+  .final-main,
+  .final-sub{
+    text-align:center;
+    margin-left:auto;
+    margin-right:auto;
+  }
+
+  /* Images section sits below the hero and stacks vertically */
+  .images-section{
+    width:100%;
+    box-sizing:border-box;
+    padding: 12px 6px 36px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    align-items:center;
+    justify-content:flex-start;
+    background: transparent;
+  }
+
+  .frames{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    width:100%;
+    box-sizing:border-box;
+    align-items:center;
+    justify-content:center;
+  }
+
+  /* Stack frames full-width and keep images proportional */
+  .frame{
+    width:100%;
+    min-width: auto;
+    border-radius:12px;
+    padding:6px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    box-shadow: 0 8px 30px rgba(0,0,0,0.45);
+    border: 1px solid rgba(255,100,120,0.06);
+    overflow:hidden;
+    transform:none;
+    animation: none;                   /* remove floating to keep stable scroll */
+  }
+
+  .frame img{
+    width:100%;
+    height:auto;                       /* allow proportional scaling */
+    aspect-ratio: 4/3;                 /* preferred aspect but not fixed height */
+    object-fit:cover;
+    display:block;
+    border-radius:8px;
+  }
+
+  /* Schedule button sits below the images in the images-section and remains clickable */
+  .schedule-wrap{
+    margin-top:8px;
+    width:100%;
+    display:flex;
+    justify-content:center;
+    padding-bottom:28px;
+  }
+
+  /* Keep comfortable side padding so content remains inside viewport */
+  body, .stage {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  /* ensure visible state keeps normal flow */
+  .final-scene.visible{
+    align-items:flex-start;
+    justify-content:flex-start;
+  }
+}
+
+/* Third scene styles: hidden initially, occupies full area when visible */
+.third-scene{
+  position:fixed;
+  inset:0;
+  z-index: 6;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+  opacity:0;
+  transform: translateY(6px) scale(0.998);
+  transition: opacity 420ms ease, transform 420ms ease;
+  background: linear-gradient(180deg, rgba(15,6,8,0.85), rgba(30,10,15,0.9));
+  padding: 24px;
+  box-sizing:border-box;
+}
+
+/* When visible, make fully interactive and remove overlap */
+.third-scene.visible{
+  opacity:1;
+  transform: translateY(0) scale(1);
+  pointer-events:auto;
+}
+
+/* Content inside third scene */
+.third-content{
+  max-width: 820px;
+  width:100%;
+  text-align:center;
+  padding: clamp(18px, 4vw, 32px);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  backdrop-filter: blur(6px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.55);
+  color: #fff;
+}
+
+/* Schedule table: minimal romantic styling, responsive stacking on narrow screens */
+.schedule-table-wrap{
+  margin: 18px auto 6px;
+  width:100%;
+  max-width:720px;
+  box-sizing:border-box;
+}
+
+.schedule-table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0 10px;
+  font-size: clamp(15px, 2.6vw, 16px);
+  color: rgba(255,255,255,0.95);
+}
+
+/* Row styling: subtle card-like rows with soft borders and rounded corners */
+.schedule-table tr{
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border: 1px solid rgba(255,100,120,0.04);
+  box-shadow: 0 6px 22px rgba(0,0,0,0.45);
+  border-radius: 12px;
+  overflow: hidden;
+  display: table-row;
+}
+
+/* Keep cells padded and readable */
+.schedule-table th,
+.schedule-table td{
+  text-align:left;
+  padding: 14px 18px;
+  vertical-align:middle;
+}
+
+/* Th (label) styling: muted, uppercase small label */
+.schedule-table th{
+  width:34%;
+  color: rgba(255,255,255,0.72);
+  font-weight:600;
+  font-size: clamp(13px, 2.2vw, 14px);
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+/* Value cell styling: clearer, slightly larger */
+.schedule-table td{
+  color: #fff;
+  font-weight:500;
+  font-size: clamp(15px, 2.8vw, 16px);
+  line-height:1.4;
+}
+
+/* Last row (overview) may contain a longer description; keep readable */
+.schedule-table tr:last-child td{
+  padding-bottom: 18px;
+  padding-top: 18px;
+}
+
+/* Responsive: stack labels above values on narrow viewports */
+@media (max-width:520px){
+  .schedule-table{
+    border-spacing:0 12px;
+  }
+  .schedule-table tr{
+    display:block;
+    padding:0;
+    border-radius:12px;
+  }
+  .schedule-table th,
+  .schedule-table td{
+    display:block;
+    width:100%;
+    padding: 10px 14px;
+  }
+  .schedule-table th{
+    font-size:13px;
+    color: rgba(255,255,255,0.68);
+    padding-top:14px;
+  }
+  .schedule-table td{
+    background: transparent;
+    padding-bottom:14px;
+    padding-top:6px;
+  }
+}
+
+.third-title{
+  margin:0 0 8px 0;
+  font-weight:700;
+  color: var(--final-rose);
+  font-size: clamp(20px, 6vw, 36px);
+}
+
+.third-sub{
+  margin:0 0 18px 0;
+  color: rgba(255,255,255,0.9);
+  font-size: clamp(14px, 3vw, 18px);
+}
+
+/* Back button to return to previous view (optional UX) */
+.third-actions{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+}
+
+.btn-back{
+  -webkit-appearance:none;
+  appearance:none;
+  border: 1px solid rgba(255,255,255,0.06);
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-weight:600;
+  font-family: inherit;
+  font-size: clamp(14px, 2.6vw, 16px);
+  cursor: pointer;
+  color: #fff;
+  background: transparent;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.28);
+}
+
+/* Hover matching other buttons */
+.btn-back:hover,
+.btn-back:focus{
+  transform: scale(1.03);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.45);
+  outline:none;
+}
+
+/* On mobile, ensure third scene fits without overlap and is scrollable if needed */
+@media (max-width:520px){
+  .third-scene{
+    position:fixed;
+    overflow:auto;
+    padding-left:12px;
+    padding-right:12px;
+  }
+  .third-content{ padding-bottom:40px; }
+}
+
+/* Minimal final confirmation scene styling */
+.confirm-scene{
+  position:fixed;
+  inset:0;
+  z-index: 8;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+  opacity:0;
+  transform: translateY(6px) scale(0.998);
+  transition: opacity 360ms ease, transform 360ms ease;
+  background: linear-gradient(180deg, rgba(20,8,10,0.9), rgba(40,14,18,0.95));
+  padding: 20px;
+  box-sizing:border-box;
+}
+
+.confirm-scene.visible{
+  opacity:1;
+  transform: translateY(0) scale(1);
+  pointer-events:auto;
+}
+
+.confirm-content{
+  max-width:720px;
+  width:100%;
+  text-align:center;
+  padding: clamp(18px, 4vw, 32px);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  backdrop-filter: blur(6px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.55);
+  color:#fff;
+}
+
+.confirm-main{
+  margin:0 0 8px 0;
+  font-weight:700;
+  color: var(--final-rose);
+  font-size: clamp(20px, 6vw, 36px);
+}
+
+.confirm-sub{
+  margin:0 0 18px 0;
+  color: rgba(255,255,255,0.9);
+  font-size: clamp(14px, 3vw, 18px);
+}
+
+.confirm-actions{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  margin-top:6px;
+}
+
+.btn-close{
+  -webkit-appearance:none;
+  appearance:none;
+  border: 1px solid rgba(255,255,255,0.06);
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-weight:600;
+  font-family: inherit;
+  font-size: clamp(14px, 2.6vw, 16px);
+  cursor: pointer;
+  color: #fff;
+  background: transparent;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.28);
+}
+
+.btn-confirm{
+  /* match primary pill design */
+  -webkit-appearance:none;
+  appearance:none;
+  border: 1px solid rgba(255,255,255,0.06);
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-weight:600;
+  font-family: inherit;
+  font-size: clamp(14px, 2.6vw, 16px);
+  cursor: pointer;
+  color: #fff;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.28);
+  transition: transform 300ms cubic-bezier(.2,.9,.2,1), box-shadow 300ms ease, opacity 300ms ease;
+  min-width: 110px;
+  background: linear-gradient(180deg, #ff9aae, #ff8fa3);
+}
+
+.btn-confirm:hover,
+.btn-close:hover{
+  transform: scale(1.04);
+  box-shadow: 0 8px 30px rgba(255,140,150,0.12);
+}
+
+/* Dynamic inline word animation for final headline */
+.dyn-word{
+  display:inline-block;
+  position:relative;
+  opacity:0;
+  transform: translateY(6px) scale(0.995);
+  transition: opacity 420ms cubic-bezier(.2,.9,.2,1), transform 420ms cubic-bezier(.2,.9,.2,1);
+  color: var(--final-rose);
+  font-weight:700;
+  will-change: opacity, transform;
+}
+
+/* visible state */
+.dyn-word.in{
+  opacity:1;
+  transform: translateY(0) scale(1);
+}
+
+/* outgoing state (slight upward fade) */
+.dyn-word.out{
+  opacity:0;
+  transform: translateY(-6px) scale(0.995);
+  transition: opacity 360ms ease, transform 360ms ease;
+}
+
+/* ensure smooth initial rendering with reduced motion preference respected */
+@media (prefers-reduced-motion: reduce){
+  .dyn-word, .dyn-word.in, .dyn-word.out{
+    transition: none !important;
+    transform: none !important;
+    opacity:1 !important;
+  }
+}

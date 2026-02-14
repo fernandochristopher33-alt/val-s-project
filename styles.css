@@ -1,0 +1,335 @@
+:root{
+  --deep-1: #2a0f1c; /* deep maroon */
+  --soft-2: #ff8fa3; /* rose pink */
+  --glass: rgba(255,255,255,0.06);
+  --muted: rgba(255,255,255,0.75);
+  --muted-2: rgba(255,255,255,0.5);
+  --radius-glow: 28rem;
+  --fade-dur: 1s;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  font-family: "Inter", -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  color: white;
+  background:
+    radial-gradient(1200px 600px at 50% 46%, rgba(255,207,214,0.08), transparent 18%),
+    linear-gradient(180deg, var(--deep-1) 0%, #3a0c18 28%, #6a2230 54%, var(--soft-2) 100%);
+  min-height:100vh;
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+
+/* central subtle glow behind text */
+.stage{
+  width:100%;
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  padding: clamp(20px, 6vw, 48px);
+}
+
+/* inner glow layer */
+.stage::before{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  width: min(80vw, 920px);
+  height: min(50vh, 520px);
+  background: radial-gradient(closest-side, rgba(255,140,150,0.09), rgba(255,140,150,0.02) 40%, transparent 60%);
+  filter: blur(36px);
+  pointer-events:none;
+  z-index:0;
+  border-radius: 28px;
+}
+
+/* content card - visually minimal, translucent */
+.content{
+  position:relative;
+  z-index:1;
+  max-width: 920px;
+  width:100%;
+  text-align:center;
+  padding: clamp(20px, 6vw, 56px);
+  backdrop-filter: blur(6px) saturate(110%);
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+  border-radius: 18px;
+  box-shadow: 0 6px 30px rgba(0,0,0,0.55);
+  outline: 1px solid rgba(255,255,255,0.028);
+  display:flex;
+  flex-direction:column;
+  gap: clamp(10px, 2.6vw, 22px);
+  align-items:center;
+  justify-content:center;
+  animation: fadeIn var(--fade-dur) ease forwards;
+  opacity:0;
+}
+
+/* Typography */
+.pre{
+  margin:0;
+  font-weight:300;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color: var(--muted-2);
+  font-size: clamp(12px, 1.5vw, 13px);
+}
+
+.title{
+  margin:0;
+  font-weight:600;
+  color: #fff;
+  font-size: clamp(22px, 4.8vw, 48px);
+  line-height:1.03;
+  letter-spacing:-0.02em;
+  text-wrap:balance;
+  text-wrap: pretty;
+}
+
+.sub{
+  margin:0;
+  font-weight:400;
+  color: var(--muted);
+  font-size: clamp(13px, 2.2vw, 18px);
+  max-width: 60ch;
+  line-height:1.5;
+}
+
+/* subtle entrance for each text line (original static content is hidden behind sequence) */
+.fallback{ display:none }
+
+/* Sequence container — cinematic paced fades */
+.sequence{
+  position:relative;
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  min-height: calc(8vh + 120px);
+  padding: 8px 6px;
+  pointer-events:none;
+}
+
+/* base styling for each sequence line */
+.seq-line{
+  margin:0;
+  opacity:0;
+  transform: translateY(6px);
+  color: #fff;
+  text-align:center;
+  transition: opacity 0.9s ease, transform 0.9s ease;
+  will-change: opacity, transform;
+  pointer-events:none;
+}
+
+/* Hierarchy: small -> medium -> emphasized large */
+.seq-1{
+  font-weight:400;
+  font-size: clamp(18px, 3.2vw, 24px); /* slightly smaller */
+  letter-spacing:0.02em;
+  animation: seq1 5.3s linear forwards;
+}
+.seq-2{
+  font-weight:400;
+  font-size: clamp(20px, 3.8vw, 28px);
+  color: rgba(255,255,255,0.95);
+  animation: seq2 5.3s linear forwards;
+}
+.seq-3{
+  font-weight:600;
+  font-size: clamp(24px, 5.2vw, 36px); /* slightly larger and emphasized */
+  letter-spacing:-0.01em;
+  animation: seq3 5.3s linear forwards;
+}
+
+/* Timeline explained (all animations share total duration 5.3s to align sequencing):
+   - seq1: visible immediately, fades out starting at 1.5s
+   - seq2: fades in at 1.5s, fades out starting at 3.5s
+   - seq3: fades in at 3.5s and remains
+*/
+
+/* seq1: show 0s — 1.5s visible, fade out by ~2.3s */
+@keyframes seq1{
+  0%   { opacity:1; transform: translateY(0) }
+  28%  { opacity:1; transform: translateY(0) } /* ~1.5s */
+  43%  { opacity:0; transform: translateY(-6px) } /* fade-out until ~2.3s */
+  100% { opacity:0; transform: translateY(-6px) }
+}
+
+/* seq2: fade in at ~1.5s, visible until ~3.5s, fade out by ~4.3s */
+@keyframes seq2{
+  0%   { opacity:0; transform: translateY(6px) }
+  28%  { opacity:0; transform: translateY(6px) } /* hold until 1.5s */
+  38%  { opacity:1; transform: translateY(0) }   /* fade in (~0.8–1s) */
+  66%  { opacity:1; transform: translateY(0) }   /* hold until ~3.5s */
+  81%  { opacity:0; transform: translateY(-6px) }/* fade out */
+  100% { opacity:0; transform: translateY(-6px) }
+}
+
+/* seq3: fade in at ~3.5s and remain visible */
+@keyframes seq3{
+  0%   { opacity:0; transform: translateY(6px) }
+  66%  { opacity:0; transform: translateY(6px) } /* until ~3.5s */
+  76%  { opacity:1; transform: translateY(0) }   /* fade in */
+  100% { opacity:1; transform: translateY(0) }
+}
+
+/* Responsive tweak: reduce spacing and sizes on very small screens */
+@media (max-width:520px){
+  .sequence{ gap:8px; min-height: 92px }
+  .seq-1{ font-size: clamp(16px, 6.8vw, 20px) }
+  .seq-2{ font-size: clamp(18px, 7.8vw, 22px) }
+  .seq-3{ font-size: clamp(20px, 9.6vw, 28px) }
+}
+
+@keyframes fadeIn{
+  from{opacity:0; transform: translateY(8px)}
+  to{opacity:1; transform: translateY(0)}
+}
+@keyframes rise{
+  from{opacity:0; transform: translateY(8px)}
+  to{opacity:1; transform: translateY(0)}
+}
+
+/* Responsive tweaks */
+@media (max-width:520px){
+  .content{
+    padding:24px;
+    border-radius:14px;
+  }
+  .stage::before{ width: calc(100% - 48px); height: 48vh; filter: blur(28px) }
+  .title{ font-size: clamp(20px, 8.2vw, 32px) }
+  .sub{ font-size:14px; max-width: 42ch }
+}
+
+/* Button group (hidden initially; fades in after the final line settles) */
+.btns{
+  display:flex;
+  gap:14px;
+  margin-top: 18px;
+  justify-content:center;
+  align-items:center;
+  opacity:0;
+  transform: translateY(6px) scale(0.995);
+  animation: buttonsIn 0.8s cubic-bezier(.2,.9,.2,1) forwards;
+  /* Delay set to appear ~1s after final seq3 fade-in (seq3 completes its visible fade at ~4.0s) */
+  animation-delay: 5.1s;
+  pointer-events:none; /* remain non-interactive until visible; purely visual per spec */
+}
+
+/* Buttons — pill-shaped, minimal Apple-style */
+.btn{
+  -webkit-appearance:none;
+  appearance:none;
+  border:0;
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-weight:600;
+  font-family: inherit;
+  font-size: clamp(14px, 2.6vw, 16px);
+  cursor: pointer;
+  transition: transform 0.28s ease, box-shadow 0.28s ease, opacity 0.28s ease;
+  min-width: 110px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.28);
+}
+
+/* Yes button: soft pink background with white text */
+.btn-yes{
+  background: linear-gradient(180deg, #ff9aae, #ff8fa3);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+/* No button: transparent with pink border and pink text */
+.btn-no{
+  background: transparent;
+  color: #ff8fa3;
+  border: 1px solid rgba(255,143,163,0.16);
+  backdrop-filter: blur(6px);
+}
+
+/* Hover/focus effects: soft glow and subtle scale — keep elegant */
+.btn:hover,
+.btn:focus{
+  transform: scale(1.05);
+  box-shadow: 0 6px 30px rgba(255,140,150,0.12);
+  outline: none;
+}
+
+/* Make buttons become interactive when visible */
+.btns[style], .btns[aria-hidden="false"] {
+  pointer-events:auto;
+}
+
+/* Animation for buttons fade-in */
+@keyframes buttonsIn{
+  0%   { opacity:0; transform: translateY(8px) scale(0.995) }
+  60%  { opacity:1; transform: translateY(0) scale(1.02) }
+  100% { opacity:1; transform: translateY(0) scale(1) }
+}
+
+/* Slight responsive adjustments for very small screens */
+@media (max-width:420px){
+  .btns{ gap:10px; margin-top:12px }
+  .btn{ padding:10px 14px; min-width:92px; font-size:14px }
+}
+
+/* Interaction states triggered by JS for smooth animated responses */
+html.state-1 .btn-yes{
+  transform: scale(1.2);
+}
+html.state-2 .btn-yes{
+  transform: scale(1.4);
+}
+html.state-3 .btn-yes{
+  transform: scale(1.8);
+}
+
+/* No button opacity + slight shrink on subsequent clicks */
+html.state-1 .btn-no{
+  opacity: 0.7;
+  transform: scale(0.98);
+}
+html.state-2 .btn-no{
+  opacity: 0.4;
+  transform: scale(0.94);
+}
+html.state-3 .btn-no{
+  opacity: 0.1;
+  transform: scale(0.9);
+}
+
+/* Keep transform origin centered for stable growth, and ensure transitions are smooth */
+.btn, .btn-no, .btn-yes{
+  transform-origin: center center;
+  transition: transform 300ms cubic-bezier(.2,.9,.2,1), opacity 300ms cubic-bezier(.2,.9,.2,1), box-shadow 300ms ease;
+}
+
+/* Ensure the "Yes" button visual dominance doesn't shift layout: allow overflow but keep centered */
+.btns{ gap:14px; align-items:center; justify-content:center; }
+
+/* When "No" gets disabled, visually indicate by reduced pointer interactivity while keeping style */
+.btn-no[disabled]{
+  cursor: default;
+  pointer-events: none;
+}
+
+/* removed final-scene and related large blocks to styles-extras.css for clarity
+   tombstone: // removed final-scene and related styles {}
+*/
