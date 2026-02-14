@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-  <title>—</title>
+  <title>A Very Special Val's Proposal</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="styles-extras.css">
 </head>
@@ -13,7 +13,7 @@
   <main class="stage">
     <div class="content" role="main" aria-label="Romantic message">
       <div class="sequence" aria-live="polite">
-        <p class="seq-line seq-1">Hey, ...</p>
+        <p class="seq-line seq-1">Hey, [name]..</p>
         <p class="seq-line seq-2">Can I ask you something?</p>
         <p class="seq-line seq-3">Would you be my Valentine?</p>
 
@@ -42,7 +42,7 @@
     <!-- Hero block: centered title + subtitle -->
     <div class="final-hero" role="region" aria-label="Final romantic hero">
       <div class="final-content">
-        <h2 class="final-main">I <span class="dyn-word" aria-live="polite">love</span> you, .</h2>
+        <h2 class="final-main">I <span class="dyn-word" aria-live="polite">love</span> you, [name].</h2>
         <p class="final-sub">Thank you for,. (those images should be the couple's picts >>>>)</p>
       </div>
 
@@ -96,7 +96,7 @@
         seq3.textContent = 'Think again…';
         applyState(2);
       } else if (noClicks === 3) {
-        seq3.textContent = 'Last chance, .';
+        seq3.textContent = 'Last chance, [name].';
         applyState(3);
         // disable further clicks
         btnNo.disabled = true;
@@ -281,7 +281,7 @@
     confirmScene.innerHTML = `
       <div class="confirm-content" role="region" aria-label="Confirmation">
         <h2 class="confirm-main">It's a Date 💖</h2>
-        <p class="confirm-sub">Thank you, . Can't wait to spend this day with you.</p>
+        <p class="confirm-sub">Thank you, [name]. Can't wait to spend this day with you. (pls ss this)</p>
         <div class="confirm-actions"></div>
       </div>
     `;
@@ -345,7 +345,7 @@
   <!-- Third scene: hidden initially; revealed when "Our Schedule" is clicked -->
   <div class="third-scene" aria-hidden="true">
     <div class="third-content">
-      <h2 class="third-title">Our Plans, !</h2>
+      <h2 class="third-title">Our Plans!</h2>
       <p class="third-sub">Let's make time for each other. My first Valentine btw, hehe.</p>
 
       <!-- Elegant responsive schedule table -->
